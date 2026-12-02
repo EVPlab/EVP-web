@@ -12,6 +12,11 @@ const navLinks = [
     children: [
       { href: "/team", label: "Members" },
       { href: "/get-involved", label: "Get Involved" },
+      {
+        href: "https://onboarding-evp-postdoc-guide.jess-archibald9.workers.dev/",
+        label: "Onboarding",
+        external: true,
+      },
     ],
   },
   { href: "/research", label: "Research" },
