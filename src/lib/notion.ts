@@ -6,6 +6,7 @@ const newsDataSourceId = process.env.NOTION_NEWS_DATASOURCE_ID!;
 const mediaDataSourceId = process.env.NOTION_MEDIA_DATASOURCE_ID!;
 const pubsDataSourceId = process.env.NOTION_PUBLICATIONS_DATASOURCE_ID!;
 const teamDataSourceId = process.env.NOTION_TEAM_DATASOURCE_ID!;
+const conferencesDataSourceId = process.env.NOTION_CONFERENCES_DATASOURCE_ID!;
 
 export interface NewsItem {
   title: string;
@@ -46,6 +47,16 @@ export interface MediaItem {
   url: string;
   date: string;
   images: string[];
+}
+
+export interface ConferenceItem {
+  name: string;
+  year: number;
+  location: string;
+  description: string;
+  slug: string;
+  cover: string;
+  photos: string[];
 }
 
 function getUrl(
@@ -129,6 +140,29 @@ export async function getPublications(): Promise<PublicationItem[]> {
         year: getNumber(p.Year),
         doi: getUrl(p.DOI),
         images: getFiles(p.Image),
+      };
+    });
+}
+
+export async function getConferences(): Promise<ConferenceItem[]> {
+  const response = await notion.dataSources.query({
+    data_source_id: conferencesDataSourceId,
+    sorts: [{ property: "Year", direction: "descending" }],
+  });
+
+  return response.results
+    .filter((page): page is PageObjectResponse => "properties" in page)
+    .map((page) => {
+      const p = page.properties;
+      const name = getText(p.Name);
+      return {
+        name,
+        year: getNumber(p.Year),
+        location: getText(p.Location),
+        description: getText(p.Description),
+        slug: getText(p.Slug) || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+        cover: getFiles(p.Cover)[0] ?? "",
+        photos: getFiles(p.Photos),
       };
     });
 }
